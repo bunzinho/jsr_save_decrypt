@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
+#include <intrin.h>
 
 static int32_t file_size(FILE *f)
 {
@@ -18,7 +19,7 @@ static void decrypt_save_data(uint8_t *save_data, uint8_t *key)
   {
     uint8_t key_idx = idx_file % 8;
     uint8_t x = key[key_idx];
-    int8_t rot = (x << 5) | (x >> 3);  // ROL8(x, 5)
+    int8_t rot = _rotl8(x, 5);
     key[key_idx] = rot;
     
     int32_t uVar4 = idx_file + rot;
