@@ -1,8 +1,7 @@
-#define WIN32_LEAN_AND_MEAN
-#include <Windows.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdint.h>
+#include <string.h>
 
 static int32_t file_size(FILE *f)
 {
@@ -55,41 +54,41 @@ int wmain(int argc, wchar_t **argv)
   }
 
   uint8_t *file_buffer = {0};
-
   int32_t size = file_size(f);
   if (size >= 2048)
   {
     file_buffer = malloc(size);
     fread_s(file_buffer, size, 1, size, f);
-    fclose(f);
   }
   else
   {
     wprintf(L"file \"%s\" is too small, expecting JETSET___SYS file type of 2048 bytes\n", file_name);
-    return 1;
   }
+  fclose(f);
 
-  int const SAVEDATA_OFFSET = 640;
-  int const KEYOFFSET = 1648;
-
-  uint8_t *save_data = file_buffer+SAVEDATA_OFFSET;
-  uint8_t key[8];
-  memcpy_s(key, sizeof(key), file_buffer+KEYOFFSET, 8);
-
-  decrypt_save_data(save_data, key);
-
-  wchar_t *file_out_name = L"JETSET___SYS_decrypted";
-  FILE *file_out = _wfopen(file_out_name, L"wb");
-  if (file_out)
+  if (file_buffer)
   {
-    size_t n = fwrite(file_buffer, 1, size, file_out);
-    fclose(file_out);
-    wprintf(L"wrote %zd bytes to output file: %s\n", n, file_out_name);
+    int const SAVEDATA_OFFSET = 640;
+    int const KEYOFFSET = 1648;
+    
+    uint8_t *save_data = file_buffer+SAVEDATA_OFFSET;
+    uint8_t key[8];
+    memcpy_s(key, sizeof(key), file_buffer+KEYOFFSET, 8);
+    
+    decrypt_save_data(save_data, key);
+    
+    wchar_t *file_out_name = L"JETSET___SYS_decrypted";
+    FILE *file_out = _wfopen(file_out_name, L"wb");
+    if (file_out)
+    {
+      size_t n = fwrite(file_buffer, 1, size, file_out);
+      fclose(file_out);
+      wprintf(L"wrote %zd bytes to output file: %s\n", n, file_out_name);
+    }
+    else
+    {
+      wprintf(L"could not open file %s for writing\n", file_out_name);
+    }
+    free(file_buffer);
   }
-  else
-  {
-    wprintf(L"could not open file %s for writing\n", file_out_name);
-  }
-
-  free(file_buffer);
 }
